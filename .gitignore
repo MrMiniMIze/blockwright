@@ -1,0 +1,20 @@
+node_modules/
+.env
+.env*
+!.env.example
+*.key
+.vercel
+# Local databases and the bot's state; only the example builds are kept.
+data/*
+!data/showcase/
+# Build output and local agent memory.
+plugin/build/
+plugin/.gradle/
+.gradle/
+.remember/
+.superpowers/
+.DS_Store
+# Third-party agent skills installed locally (not part of this project).
+.agents/
+.claude/
+skills-lock.json

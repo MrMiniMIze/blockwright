@@ -1,0 +1,35 @@
+{
+  "name": "minecraft-architect",
+  "version": "1.0.0",
+  "description": "Claude designs and builds structures on an exaroton Minecraft server",
+  "scripts": {
+    "day1": "tsx --env-file-if-exists=.env src/day1.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test src/*.test.ts src/studio/*.test.ts",
+    "bot": "tsx --env-file-if-exists=.env src/bot.ts",
+    "zone": "tsx --env-file-if-exists=.env scripts/zone.ts",
+    "preset": "tsx --env-file-if-exists=.env scripts/build-preset.ts",
+    "design": "tsx --env-file-if-exists=.env scripts/design.ts",
+    "simulate": "tsx --env-file-if-exists=.env scripts/simulate.ts",
+    "bench": "tsx --env-file-if-exists=.env scripts/bench.ts",
+    "build-file": "tsx --env-file-if-exists=.env scripts/build-file.ts",
+    "studio": "tsx --env-file-if-exists=.env src/studio/server.ts",
+    "build:vercel": "node vercel-build.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.133.0",
+    "@electric-sql/pglite": "^0.5.10",
+    "exaroton": "^2.0.2",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "license": "MIT",
+  "private": true
+}

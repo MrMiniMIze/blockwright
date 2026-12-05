@@ -1,0 +1,9 @@
+# Architect plot protection (trial server). Must match the bot's grid in src/config.ts (trial.plot).
+plots:
+  enabled: true
+  size: 63
+  path: 7
+  columns: 10
+  originX: 200
+  originZ: 200
+  max: 100

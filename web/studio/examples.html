@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Example builds | Blockwright</title>
+<meta name="description" content="Example Minecraft builds designed by Blockwright from a one-line prompt. Turn them around in 3D, look inside, and download the schematic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/studio.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header class="wrap top">
+  <a class="logo" href="/">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" fill="none" stroke="#161A21" stroke-width="2" stroke-linejoin="round"><path d="M15 3 L26 9 L26 21 L15 27 L4 21 L4 9 Z"/><path d="M4 9 L15 15 L26 9"/><path d="M15 15 L15 27"/><path d="M15 15 L26 9 L26 21 L15 27 Z" fill="#0F7A4A"/></svg>
+    <span>Blockwright</span>
+  </a>
+  <nav aria-label="Main">
+    <a href="/examples" aria-current="page">Examples</a>
+    <a href="/#how">How it works</a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/#server">Try it in Minecraft</a>
+  </nav>
+  <div class="actions">
+    <a class="login" href="/#start">Log in</a>
+    <a class="btn dark" href="/#start">Start free</a>
+  </div>
+</header>
+
+<main class="wrap ex-page">
+  <div class="ex-intro">
+    <h1>Example builds</h1>
+    <p>Example output: each build was designed by Blockwright from the one-line prompt shown with it. Turn it around, cut it open to see the rooms, and download the schematic for free.</p>
+  </div>
+
+  <div class="ex-layout">
+    <nav class="ex-list" aria-label="Examples"><ul id="exList"></ul></nav>
+
+    <section class="preview" aria-labelledby="vName">
+      <div class="top-row">
+        <h2 id="vName">Loading…</h2>
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" id="viewOut" aria-pressed="true">Outside</button>
+          <button type="button" id="viewCut" aria-pressed="false">Cutaway</button>
+        </div>
+      </div>
+      <p class="ex-prompt" id="vPrompt"></p>
+      <div class="stage" id="stage" aria-label="3D preview">
+        <label class="cutaway"><span id="cutLabel">Whole build</span><input type="range" id="cut" min="1" max="2" step="1" aria-label="Cut away layers to see inside"></label>
+        <p class="hint">Drag to turn. Scroll to zoom.</p>
+      </div>
+      <div class="facts">
+        <div>
+          <p class="ex-brief" id="vBrief"></p>
+          <ul class="ex-details" id="vDetails"></ul>
+          <dl>
+            <div><dt>Footprint</dt><dd id="size"></dd></div>
+            <div><dt>Blocks</dt><dd id="blocks"></dd></div>
+          </dl>
+          <h3 id="matsTitle">Materials</h3>
+          <ul class="mats" id="mats" aria-labelledby="matsTitle"></ul>
+        </div>
+        <div>
+          <h3>Take it home</h3>
+          <a class="get" id="dlSchem" href="#" download><span>Download .schem</span><small>WorldEdit</small></a>
+          <a class="get" id="dlNbt" href="#" download><span>Download .nbt</span><small>Structure block</small></a>
+          <a class="get dark" href="/#top"><span>Design your own</span><small>5 free credits</small></a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap ex-foot">
+  <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+</footer>
+<script type="module" src="/examples.js"></script>
+</body>
+</html>

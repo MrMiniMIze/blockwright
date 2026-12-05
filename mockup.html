@@ -1,0 +1,666 @@
+<title>Minecraft Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a game HUD. 3D world on the left with server chat overlaid, the Architect's job sheet docked right. Single committed dark look. */
+:root{
+  color-scheme:dark;
+  --bg:#0F1214; --panel:#171C1F; --panel-2:#1E2428; --line:#2B3338; --fg:#E7ECE6; --muted:#8F9A94;
+  --grass:#7DBA4C; --gold:#F2C14E; --blueprint:#8FB4FF; --red:#E5604F; --chat-bg:rgba(10,12,13,.62);
+  --pixel:"Silkscreen", "Courier New", monospace;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --body:"IBM Plex Sans", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 var(--body);overflow:hidden}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100%}
+body.clean .app{grid-template-columns:minmax(0,1fr) 0}
+body.clean .side{display:none}
+
+.view{position:relative;min-width:0;background:#9FC4DD}
+#world{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#world:active{cursor:grabbing}
+.hud-top{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;flex-wrap:wrap}
+.chip{pointer-events:auto;background:var(--chat-bg);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.08);color:var(--fg);font:500 12px var(--mono);padding:5px 10px;border-radius:6px;display:flex;gap:8px;align-items:center}
+.chip .on{width:7px;height:7px;border-radius:50%;background:var(--grass);box-shadow:0 0 6px var(--grass)}
+.chip .on.off{background:var(--muted);box-shadow:none}
+.hud-top .sp{flex:1}
+button.chip{cursor:pointer}
+button.chip:focus-visible,.side button:focus-visible,.presets button:focus-visible,#say:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.chat{position:absolute;left:12px;bottom:12px;width:min(480px,calc(100% - 24px));display:flex;flex-direction:column;gap:6px}
+.log{background:var(--chat-bg);backdrop-filter:blur(6px);border-radius:6px;padding:8px 10px;font:500 13px/1.45 var(--mono);max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin}
+.log .n{color:#fff;font-weight:600}
+.log .bot{color:var(--gold);font-weight:600}
+.log .sys{color:var(--grass)}
+.log .other{color:#B6C2BC;font-weight:600}
+.log .err{color:var(--red)}
+form.say{display:flex;gap:6px}
+#say{flex:1;min-width:0;background:rgba(10,12,13,.78);border:1px solid rgba(255,255,255,.14);color:#fff;font:500 13px var(--mono);padding:8px 10px;border-radius:6px}
+form.say button{background:var(--gold);color:#1B1606;border:0;font:700 12px var(--pixel);padding:0 12px;border-radius:6px;cursor:pointer}
+form.say button:disabled{opacity:.5;cursor:default}
+.presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.presets span{font:500 11px var(--mono);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.presets button{background:var(--chat-bg);color:var(--fg);border:1px solid rgba(255,255,255,.1);font:500 12px var(--mono);padding:4px 9px;border-radius:99px;cursor:pointer}
+
+.side{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px 18px 24px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.brand{display:flex;justify-content:space-between;align-items:baseline}
+.brand h1{font:700 20px var(--pixel);margin:0;letter-spacing:.02em;color:var(--gold)}
+.brand span{font:500 11px var(--mono);color:var(--muted)}
+.sec h2{font:400 11px var(--pixel);letter-spacing:.08em;color:var(--muted);margin:0 0 8px;text-transform:uppercase}
+.prompt{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:9px 11px;font:500 13px var(--mono);color:#fff;overflow-wrap:anywhere}
+.brief{margin:8px 0 0;font-size:13px;color:var(--fg)}
+.brief b{font:400 10px var(--pixel);color:var(--blueprint);letter-spacing:.06em;margin-right:6px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.steps li{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;font-size:13.5px;color:var(--muted)}
+.steps li i{width:12px;height:12px;border:2px solid var(--line);border-radius:2px;display:block}
+.steps li.active{color:var(--fg)}
+.steps li.active i{border-color:var(--gold);background:var(--gold);animation:pulse 1s ease-in-out infinite}
+.steps li.done{color:var(--fg)}
+.steps li.done i{border-color:var(--grass);background:var(--grass)}
+.steps li.fail i{border-color:var(--red);background:var(--red)}
+.steps li small{font:500 11.5px var(--mono);color:var(--muted);text-align:right}
+.big{display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
+.big b{font:700 30px var(--pixel)}
+.big span{font:500 13px var(--mono);color:var(--muted)}
+.bar{height:10px;background:var(--panel-2);border:1px solid var(--line);border-radius:2px;margin:8px 0;overflow:hidden}
+.bar div{height:100%;width:0;background:repeating-linear-gradient(90deg,var(--grass) 0 8px,#6BA43F 8px 16px)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
+.stats div{background:var(--panel-2);border-radius:6px;padding:7px 9px;min-width:0}
+.stats dt{font:400 9.5px var(--pixel);color:var(--muted);letter-spacing:.06em}
+.stats dd{margin:0;font:600 14px var(--mono);font-variant-numeric:tabular-nums}
+.layer{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
+#layerCv{width:120px;height:120px;background:var(--panel-2);border:1px solid var(--line);border-radius:4px;image-rendering:pixelated}
+.layer p{margin:0;font-size:13px;color:var(--muted)}
+.layer p b{color:var(--fg);font:600 14px var(--mono)}
+.mats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.mats li{display:grid;grid-template-columns:14px 1fr auto;gap:9px;align-items:center;font-size:13px}
+.mats li i{width:14px;height:14px;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.mats li span:last-child{font:500 12.5px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;background:transparent;color:var(--muted);border:0;font:600 12px var(--mono);padding:7px 0;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--panel-2);color:var(--gold)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button.act{flex:1;min-width:120px;background:var(--panel-2);border:1px solid var(--line);color:var(--fg);font:600 13px var(--body);padding:8px;border-radius:6px;cursor:pointer}
+.row button.act.primary{background:var(--blueprint);border-color:var(--blueprint);color:#0D1424}
+.row button.act.stop{border-color:var(--red);color:var(--red)}
+.row button.act:disabled{opacity:.4;cursor:default}
+.models{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center}
+.models label{font-size:13px;color:var(--muted)}
+.models select{min-width:0;background:var(--panel-2);color:var(--fg);border:1px solid var(--line);border-radius:6px;font:500 12.5px var(--mono);padding:6px 8px}
+.models select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mnote{margin:6px 0 0;font-size:11.5px;color:var(--muted)}
+details.bp{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+details.bp summary{cursor:pointer;font:500 12.5px var(--mono);color:var(--fg)}
+details.bp pre{margin:8px 0 0;max-height:220px;overflow:auto;font:400 11px/1.45 var(--mono);color:var(--muted);white-space:pre}
+.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin:0}
+.empty{font-size:13px;color:var(--muted)}
+@keyframes pulse{50%{opacity:.45}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+@media (max-width:860px){
+  body{overflow:auto}
+  .app{display:block;height:auto}
+  .view{height:min(72vh,580px);min-height:400px}
+  .side{border-left:0;border-top:1px solid var(--line)}
+  .log{max-height:110px}
+}
+</style>
+
+<div class="app">
+  <section class="view" aria-label="3D world">
+    <canvas id="world"></canvas>
+    <div class="hud-top">
+      <span class="chip"><span class="on"></span>MrMiniMize · online · 3/20</span>
+      <span class="chip"><span class="on off" id="modeDot"></span><span id="mode">Designer: connecting…</span></span>
+      <span class="chip" id="phaseChip">idle</span>
+      <span class="sp"></span>
+      <button class="chip" id="clean" type="button">Clean view</button>
+    </div>
+    <div class="chat">
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="say" id="sayForm">
+        <input id="say" autocomplete="off" placeholder="/build a ramen shop with a red roof" aria-label="Chat message">
+        <button type="submit" id="send">Send</button>
+      </form>
+      <div class="presets" id="presets">
+        <span>Instant demos:</span>
+        <button type="button" data-p="/build a lighthouse on the cliff">lighthouse</button>
+        <button type="button" data-p="/build a castle with four towers">castle</button>
+        <button type="button" data-p="/build a cozy cottage">cottage</button>
+        <button type="button" data-p="/build a desert pyramid">pyramid</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Architect job">
+    <div class="brand"><h1>Architect</h1><span>bot · v0.2</span></div>
+
+    <div class="sec"><h2>Request</h2><div class="prompt" id="req">Waiting for a /build command</div><p class="brief" id="brief" hidden></p></div>
+
+    <div class="sec"><h2>Models</h2>
+      <div class="models">
+        <label for="designModel">Design with</label>
+        <select id="designModel"></select>
+        <label for="improveModel">Improve with</label>
+        <select id="improveModel"></select>
+      </div>
+      <p class="mnote">Cost shown is per build if the real bot paid API prices.</p>
+    </div>
+
+    <div class="sec"><h2>Job</h2>
+      <ol class="steps" id="steps">
+        <li><i></i><span>Read the request</span><small></small></li>
+        <li><i></i><span>Design the blueprint</span><small></small></li>
+        <li><i></i><span>Check and count materials</span><small></small></li>
+        <li><i></i><span>Place blocks</span><small></small></li>
+        <li><i></i><span>Announce in chat</span><small></small></li>
+      </ol>
+    </div>
+
+    <div class="row">
+      <button class="act stop" id="stop" type="button" hidden>Stop designing</button>
+      <button class="act primary" id="improve" type="button" disabled title="Claude looks at a screenshot of the build and revises it">Review &amp; improve</button>
+      <button class="act" id="replay" type="button">Replay</button>
+    </div>
+
+    <div class="sec"><h2>Progress</h2>
+      <div class="big"><b id="placed">0</b><span id="ofTotal">/ 0 blocks</span></div>
+      <div class="bar"><div id="barFill"></div></div>
+      <dl class="stats">
+        <div><dt>RATE</dt><dd id="rate">0/s</dd></div>
+        <div><dt>ELAPSED</dt><dd id="elapsed">0:00</dd></div>
+        <div><dt>SIZE</dt><dd id="size">-</dd></div>
+      </dl>
+    </div>
+
+    <div class="sec"><h2>Current layer</h2>
+      <div class="layer"><canvas id="layerCv" width="120" height="120"></canvas>
+        <p>Layer <b id="layerNo">-</b><br>Placed bottom-up in a snake pattern so the build reads clearly in a timelapse.</p></div>
+    </div>
+
+    <div class="sec"><h2>Materials</h2><ul class="mats" id="mats"><li class="empty">Appears once the blueprint is drafted.</li></ul></div>
+
+    <details class="bp" id="bpWrap" hidden><summary id="bpSum">Blueprint JSON</summary><pre id="bp"></pre></details>
+
+    <div class="sec"><h2>Build speed</h2>
+      <div class="seg" id="speed" role="group" aria-label="Build speed">
+        <button type="button" data-s="1" aria-pressed="false">1×</button>
+        <button type="button" data-s="4" aria-pressed="true">4×</button>
+        <button type="button" data-s="16" aria-pressed="false">Timelapse</button>
+      </div>
+    </div>
+
+    <p class="note">Type any <b>/build</b> request and Claude designs it live as a blueprint of shapes and layers, which the page checks and places. <b>/improve</b> sends Claude a screenshot to critique and fix. The demo buttons are pre-made and instant. Designing uses your own Claude usage. In the real bot, the same blueprint goes to the exaroton server as console commands.</p>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+<script>
+/* ---------- blocks ---------- */
+const BLOCKS = {
+  stone:['#8D9093','Stone bricks'], cobble:['#6E7275','Cobblestone'], deepslate:['#4A4B50','Deepslate'], andesite:['#9A9C9C','Andesite'],
+  white:['#ECEBE4','White concrete'], lightgray:['#B4B6B3','Light gray concrete'], gray:['#5F6366','Gray concrete'], black:['#1E1F23','Black concrete'],
+  red:['#BC3D30','Red concrete'], orange:['#E2742A','Orange concrete'], yellow:['#EDC234','Yellow concrete'], lime:['#7CC13B','Lime concrete'],
+  green:['#4F6F2A','Green concrete'], cyan:['#25898F','Cyan concrete'], lightblue:['#4DAFDC','Light blue concrete'], blue:['#2E3F9C','Blue concrete'],
+  purple:['#6E2FA0','Purple concrete'], magenta:['#AE44A8','Magenta concrete'], pink:['#E58FB0','Pink concrete'], brown:['#6A4429','Brown concrete'],
+  plank:['#B48B57','Oak planks'], spruce:['#7A5A36','Spruce planks'], birch:['#D9C98F','Birch planks'], dark:['#4C3726','Dark oak planks'],
+  log:['#6B4F2E','Oak log'], sprucelog:['#3E2D1C','Spruce log'], leaves:['#4C8A34','Oak leaves'], moss:['#5D7B32','Moss block'],
+  brick:['#9C4733','Bricks'], sand:['#DDC890','Sandstone'], sandDark:['#C4A86C','Cut sandstone'], terracotta:['#A65F3E','Terracotta'],
+  quartz:['#EFEAE1','Quartz block'], glass:['#A9DCE8','Glass'], glow:['#FFD56E','Glowstone'], lantern:['#CFE8E2','Sea lantern'],
+  gold:['#F0C03A','Gold block'], iron:['#DCDCDC','Iron block'], copper:['#C26C48','Copper block'], oxidized:['#53A28B','Oxidized copper'],
+  water:['#3F76E4','Water'], lava:['#E5671A','Lava'], snow:['#F7FAFA','Snow block'], ice:['#9CC0F5','Packed ice'],
+  hay:['#C9A52B','Hay bale'], obsidian:['#1F1730','Obsidian'], netherbrick:['#3B1D22','Nether bricks'], prismarine:['#5FA394','Prismarine'],
+};
+const PAL = Object.fromEntries(Object.entries(BLOCKS).map(([k,v])=>[k,v[0]]));
+PAL.grass='#6FA644'; PAL.dirt='#7A5A3A';
+const NAMES = Object.fromEntries(Object.entries(BLOCKS).map(([k,v])=>[k,v[1]]));
+const LIM = {xz:15, y:45, blocks:3500, ops:400};
+
+/* Models the page can ask for. tier = fallback if a model isn't available on the viewer's plan. */
+const MODELS = {
+  haiku:  {id:'claude-haiku-5-5',  tier:'quick',   label:'Haiku 5.5',  cost:'<1¢'},
+  sonnet: {id:'claude-sonnet-5-5', tier:'default', label:'Sonnet 5.5', cost:'~5–15¢'},
+  opus:   {id:'claude-opus-5-5',   tier:'complex', label:'Opus 5.5',   cost:'~10–30¢'},
+};
+const PICK_DEFAULTS = {designModel:'haiku', improveModel:'sonnet'};
+
+/* ---------- scripted demo structures: return [{x,y,z,t}] ---------- */
+function makeSet(){ const m = new Map(); return {
+  add(x,y,z,t){ m.set(`${x},${y},${z}`, {x,y,z,t}); },
+  del(x,y,z){ m.delete(`${x},${y},${z}`); },
+  list(){ return [...m.values()]; } }; }
+const disc = (r, hollow) => { const out=[]; const R=Math.ceil(r)+1;
+  for(let x=-R;x<=R;x++)for(let z=-R;z<=R;z++){ const d=Math.hypot(x,z); if(d<=r+.35 && (!hollow || d>r-.65)) out.push([x,z]); } return out; };
+
+function genLighthouse(){ const s=makeSet();
+  disc(4.5).forEach(([x,z])=>s.add(x,1,z,'cobble'));
+  disc(3.5).forEach(([x,z])=>s.add(x,2,z,'stone'));
+  for(let y=3;y<=16;y++) disc(2.4,true).forEach(([x,z])=>s.add(x,y,z, Math.floor((y-3)/2)%2?'white':'red'));
+  s.del(0,3,3); s.del(0,4,3); s.del(0,3,2); s.del(0,4,2);
+  [8,12].forEach(y=>{ s.add(3,y,0,'glass'); s.add(-3,y,0,'glass'); s.add(2,y,0,'glass'); s.add(-2,y,0,'glass'); });
+  disc(3.6).forEach(([x,z])=>s.add(x,17,z,'stone'));
+  disc(3.6,true).forEach(([x,z])=>s.add(x,18,z,'dark'));
+  for(let y=18;y<=19;y++){ disc(1.5,true).forEach(([x,z])=>s.add(x,y,z,'glass')); s.add(0,y,0,'glow'); }
+  disc(2).forEach(([x,z])=>s.add(x,20,z,'dark')); disc(1).forEach(([x,z])=>s.add(x,21,z,'dark')); s.add(0,22,0,'gold');
+  return s.list(); }
+
+function genCastle(){ const s=makeSet(), H=7;
+  for(let x=-H;x<=H;x++)for(let z=-H;z<=H;z++){ if(Math.max(Math.abs(x),Math.abs(z))!==H) continue;
+    for(let y=1;y<=5;y++){ if(z===H && Math.abs(x)<=1 && y<=3) continue; s.add(x,y,z,'cobble'); }
+    if((x+z)%2===0) s.add(x,6,z,'stone'); }
+  [[-H,-H],[H,-H],[-H,H],[H,H]].forEach(([cx,cz])=>{
+    for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){ for(let y=1;y<=8;y++) s.add(cx+dx,y,cz+dz,'stone');
+      if(Math.max(Math.abs(dx),Math.abs(dz))===1 && (dx+dz)%2===0) s.add(cx+dx,9,cz+dz,'stone'); }
+    for(let y=9;y<=11;y++) s.add(cx,y,cz,'dark'); s.add(cx+1,11,cz,'red'); s.add(cx+1,10,cz,'red'); });
+  for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){ const edge=Math.max(Math.abs(x),Math.abs(z))===2;
+    for(let y=1;y<=10;y++) if(edge){ const win=(y===5||y===8)&&(x===0||z===0); if(z===2&&x===0&&y<=2) continue; s.add(x,y,z, win?'glass':'stone'); }
+    s.add(x,11,z,'dark'); }
+  for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++) s.add(x,12,z,'dark'); s.add(0,13,0,'gold');
+  for(let z=3;z<=6;z++) s.add(0,1,z,'plank');
+  return s.list(); }
+
+function genCottage(){ const s=makeSet();
+  for(let x=-5;x<=5;x++)for(let z=-4;z<=4;z++){ s.add(x,1,z,'cobble');
+    const ex=Math.abs(x)===5, ez=Math.abs(z)===4; if(!(ex||ez)) continue;
+    for(let y=2;y<=5;y++){ if(z===4&&x===0&&y<=3) continue;
+      const win=(y===3||y===4)&&((ez&&Math.abs(x)===3)||(ex&&z===0));
+      s.add(x,y,z, ex&&ez?'log':win?'glass':'plank'); } }
+  for(let k=0;k<=4;k++){ const y=6+k, w=5-k;
+    for(let x=-6;x<=6;x++){ s.add(x,y,w,'brick'); s.add(x,y,-w,'brick'); }
+    for(let z=-w+1;z<=w-1;z++){ s.add(-5,y,z,'plank'); s.add(5,y,z,'plank'); } }
+  for(let x=-6;x<=6;x++) s.add(x,10,0,'brick');
+  for(let y=2;y<=12;y++) s.add(3,y,-2,'cobble');
+  for(let z=5;z<=7;z++) s.add(0,1,z,'cobble');
+  return s.list(); }
+
+function genPyramid(){ const s=makeSet();
+  for(let k=0;k<=7;k++){ const h=7-k, y=1+k;
+    for(let x=-h;x<=h;x++)for(let z=-h;z<=h;z++){
+      if(k>0 && Math.max(Math.abs(x),Math.abs(z))!==h) continue;
+      if(z===h && x===0 && k>=1 && k<=2) continue;
+      s.add(x,y,z, k===7?'gold':k%3===2?'sandDark':'sand'); } }
+  return s.list(); }
+
+const KINDS = [
+  {re:/light ?house|beacon/, name:'lighthouse', gen:genLighthouse},
+  {re:/castle|fort|keep|citadel/, name:'castle', gen:genCastle},
+  {re:/house|cottage|cabin|home|hut/, name:'cottage', gen:genCottage},
+  {re:/pyramid|tomb|temple/, name:'pyramid', gen:genPyramid},
+];
+
+/* ---------- blueprint ops (what Claude writes) -> block list ---------- */
+const OPS_SPEC = `Ops are applied in order. Later ops overwrite earlier ones. Use block "air" to carve (doors, windows, hollow rooms).
+- {"op":"box","from":[x,y,z],"to":[x,y,z],"block":id,"hollow":bool}   solid cuboid, or only its shell when hollow
+- {"op":"cylinder","center":[x,y,z],"radius":r,"height":h,"block":id,"hollow":bool}   vertical, base at center y
+- {"op":"cone","center":[x,y,z],"radius":r,"height":h,"block":id}   tapers to a point going up (roofs, spires, trees)
+- {"op":"sphere","center":[x,y,z],"radius":r,"block":id,"hollow":bool,"half":bool}   half = top dome only
+- {"op":"ellipsoid","center":[x,y,z],"radii":[rx,ry,rz],"block":id,"hollow":bool}   stretched sphere (bodies, heads, snouts, leaves)
+- {"op":"line","from":[x,y,z],"to":[x,y,z],"block":id}   1-block-thick line (beams, rails, ropes)
+- {"op":"block","at":[x,y,z],"block":id}   single block (details)
+- {"op":"layer","y":y,"origin":[x,z],"rows":["..ab..", ...],"key":{"a":id,"b":id}}   pixel layer: characters run along +x, each row steps +z; "." or unknown chars = skip`;
+
+function runOps(ops){
+  const m=new Map(); let unknown=0, skipped=0;
+  const num=v=>{ const n=Number(v); return Number.isFinite(n)?n:0; };
+  const v3=a=>Array.isArray(a)&&a.length>=3?[num(a[0]),num(a[1]),num(a[2])]:null;
+  const ids=new Map(Object.keys(BLOCKS).map(k=>[k.toLowerCase(),k]));  // case-insensitive, so "sandDark" and "sanddark" both work
+  const B=t=>{ t=String(t||'').trim().toLowerCase().replace(/^minecraft:/,''); if(t==='air') return 'air'; const id=ids.get(t); if(id) return id; unknown++; return 'stone'; };
+  const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(v)));
+  const put=(x,y,z,t)=>{ x=Math.round(x); y=Math.round(y); z=Math.round(z);
+    if(y<1||y>LIM.y||Math.abs(x)>LIM.xz||Math.abs(z)>LIM.xz){ skipped++; return; }
+    const k=x+','+y+','+z; if(t==='air') m.delete(k); else m.set(k,{x,y,z,t}); };
+  for(const o of (Array.isArray(ops)?ops:[]).slice(0,LIM.ops)){
+    if(!o||typeof o!=='object') continue;
+    const t=o.op==='layer'?null:B(o.block);
+    switch(o.op){
+      case 'block': { const p=v3(o.at); if(p) put(p[0],p[1],p[2],t); break; }
+      case 'box': { const a=v3(o.from), b=v3(o.to); if(!a||!b) break;
+        const x1=cl(Math.min(a[0],b[0]),-LIM.xz,LIM.xz), x2=cl(Math.max(a[0],b[0]),-LIM.xz,LIM.xz);
+        const y1=cl(Math.min(a[1],b[1]),1,LIM.y), y2=cl(Math.max(a[1],b[1]),1,LIM.y);
+        const z1=cl(Math.min(a[2],b[2]),-LIM.xz,LIM.xz), z2=cl(Math.max(a[2],b[2]),-LIM.xz,LIM.xz);
+        for(let x=x1;x<=x2;x++)for(let y=y1;y<=y2;y++)for(let z=z1;z<=z2;z++){
+          if(o.hollow && x>x1&&x<x2&&y>y1&&y<y2&&z>z1&&z<z2) continue; put(x,y,z,t); } break; }
+      case 'cylinder': case 'cone': { const c=v3(o.center); if(!c) break;
+        const r=Math.min(16,Math.max(0,num(o.radius))), h=cl(num(o.height)||1,1,LIM.y), R=Math.ceil(r)+1;
+        for(let yy=0;yy<h;yy++){ const rr=o.op==='cone'? r*(1-yy/h) : r;
+          for(let dx=-R;dx<=R;dx++)for(let dz=-R;dz<=R;dz++){ const d=Math.hypot(dx,dz);
+            if(d<=rr+.35 && (!o.hollow || d>rr-.65)) put(c[0]+dx,c[1]+yy,c[2]+dz,t); } } break; }
+      case 'sphere': { const c=v3(o.center); if(!c) break; const r=Math.min(16,Math.max(0,num(o.radius))), R=Math.ceil(r);
+        for(let dx=-R;dx<=R;dx++)for(let dy=-R;dy<=R;dy++)for(let dz=-R;dz<=R;dz++){ if(o.half&&dy<0) continue;
+          const d=Math.hypot(dx,dy,dz); if(d<=r+.35 && (!o.hollow || d>r-.65)) put(c[0]+dx,c[1]+dy,c[2]+dz,t); } break; }
+      case 'ellipsoid': { const c=v3(o.center), rr=v3(o.radii); if(!c||!rr) break;
+        const [rx,ry,rz]=rr.map(v=>Math.min(16,Math.max(.5,v))), [RX,RY,RZ]=[rx,ry,rz].map(Math.ceil);
+        for(let dx=-RX;dx<=RX;dx++)for(let dy=-RY;dy<=RY;dy++)for(let dz=-RZ;dz<=RZ;dz++){
+          if(Math.hypot(dx/(rx+.35),dy/(ry+.35),dz/(rz+.35))>1) continue;
+          if(o.hollow && Math.hypot(dx/Math.max(.5,rx-.65),dy/Math.max(.5,ry-.65),dz/Math.max(.5,rz-.65))<=1) continue;
+          put(c[0]+dx,c[1]+dy,c[2]+dz,t); } break; }
+      case 'line': { const a=v3(o.from), b=v3(o.to); if(!a||!b) break;
+        const n=Math.min(80,Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]),Math.abs(b[2]-a[2]))|0);
+        for(let i=0;i<=n;i++){ const k=n?i/n:0; put(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k,t); } break; }
+      case 'layer': { const y=num(o.y), org=Array.isArray(o.origin)?o.origin:[0,0], key=o.key&&typeof o.key==='object'?o.key:{};
+        (Array.isArray(o.rows)?o.rows:[]).slice(0,40).forEach((row,zi)=>[...String(row)].slice(0,40).forEach((ch,xi)=>{
+          if(!(ch in key)) return; put(num(org[0])+xi,y,num(org[1])+zi,B(key[ch])); })); break; }
+    }
+  }
+  let blocks=[...m.values()], clipped=0;
+  if(blocks.length>LIM.blocks){ blocks.sort((a,b)=>a.y-b.y); clipped=blocks.length-LIM.blocks; blocks=blocks.slice(0,LIM.blocks); }
+  return {blocks, unknown, skipped, clipped};
+}
+
+/* Build order shapes how the timelapse reads.
+   Default: layer by layer from the ground up, snaking across each layer. */
+function placementOrder(blocks){
+  return [...blocks].sort((a,b)=> a.y-b.y || a.z-b.z || (a.z%2 ? b.x-a.x : a.x-b.x));
+}
+
+/* ---------- three.js world ---------- */
+const canvas = document.getElementById('world');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = (()=>{ const c=document.createElement('canvas'); c.width=2; c.height=256; const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,0,256); gr.addColorStop(0,'#5E9CD3'); gr.addColorStop(.62,'#A9CDE6'); gr.addColorStop(1,'#F2DDB8');
+  g.fillStyle=gr; g.fillRect(0,0,2,256); return new THREE.CanvasTexture(c); })();
+scene.fog = new THREE.Fog(0xB9D4E6, 80, 190);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 600);
+scene.add(new THREE.HemisphereLight(0xE4F0FF, 0x55623F, 0.78));
+const sun = new THREE.DirectionalLight(0xFFF0D2, 0.8);
+sun.position.set(28,52,18); sun.castShadow = true; sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:140}); scene.add(sun);
+
+const tex = (()=>{ const c=document.createElement('canvas'); c.width=c.height=16; const g=c.getContext('2d');
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){ let v=205+Math.random()*50|0; if(x===0||y===0||x===15||y===15) v-=28;
+    g.fillStyle=`rgb(${v},${v},${v})`; g.fillRect(x,y,1,1); }
+  const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter; return t; })();
+const box = new THREE.BoxGeometry(1,1,1);
+const mat = new THREE.MeshLambertMaterial({map:tex});
+const dummy = new THREE.Object3D(), tmpC = new THREE.Color();
+const tint = t => tmpC.set(PAL[t]||PAL.stone).multiplyScalar(0.9 + Math.random()*0.14);
+
+(function terrain(){
+  const cells=[];
+  for(let x=-17;x<=17;x++)for(let z=-17;z<=17;z++){
+    const d=Math.hypot(x,z)+(Math.sin(x*.7)+Math.cos(z*.6))*.9;
+    if(d<14.5){ cells.push([x,0,z,'grass'],[x,-1,z,'dirt']); if(d>12.8) cells.push([x,-2,z,'dirt']); } }
+  const m=new THREE.InstancedMesh(box,mat,cells.length);
+  cells.forEach((c,i)=>{ dummy.position.set(c[0],c[1],c[2]); dummy.scale.set(1,1,1); dummy.updateMatrix(); m.setMatrixAt(i,dummy.matrix); m.setColorAt(i,tint(c[3])); });
+  m.castShadow=m.receiveShadow=true; scene.add(m);
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(400,400), new THREE.MeshLambertMaterial({color:0x3E80B6,transparent:true,opacity:.9}));
+  water.rotation.x=-Math.PI/2; water.position.y=-.8; water.receiveShadow=true; scene.add(water);
+})();
+
+const MAX = LIM.blocks + 10;
+const struct = new THREE.InstancedMesh(box, mat, MAX); struct.castShadow=struct.receiveShadow=true;
+struct.setColorAt(0, tmpC.set('#fff')); struct.count=0; scene.add(struct);
+const ghost = new THREE.InstancedMesh(new THREE.BoxGeometry(.97,.97,.97),
+  new THREE.MeshBasicMaterial({color:0x8FB4FF,transparent:true,opacity:.17,depthWrite:false}), MAX);
+ghost.count=0; scene.add(ghost);
+const cursor = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.08,1.08,1.08)), new THREE.LineBasicMaterial({color:0xffffff}));
+cursor.visible=false; scene.add(cursor);
+
+/* camera orbit */
+const cam = {ang:.75, elev:.48, r:42, rGoal:42, ty:6, tyGoal:6, drag:null, idle:0};
+canvas.addEventListener('pointerdown', e=>{ cam.drag={x:e.clientX,y:e.clientY}; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e=>{ if(!cam.drag) return; cam.ang-=(e.clientX-cam.drag.x)*.006;
+  cam.elev=Math.min(1.25,Math.max(.12,cam.elev+(e.clientY-cam.drag.y)*.004)); cam.drag={x:e.clientX,y:e.clientY}; cam.idle=0; });
+canvas.addEventListener('pointerup', ()=>cam.drag=null);
+canvas.addEventListener('wheel', e=>{ e.preventDefault(); cam.rGoal=Math.min(120,Math.max(16,cam.rGoal*(1+e.deltaY*.001))); }, {passive:false});
+new ResizeObserver(()=>{ const w=canvas.clientWidth, h=canvas.clientHeight; if(!w||!h) return;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }).observe(canvas);
+
+/* ---------- build state ---------- */
+const RATE = {1:12, 4:48, 16:220};
+const S = {job:0, plan:[], placed:0, ghostShown:0, phase:'idle', speed:4, acc:0, anim:[], start:0, end:0, resolve:null,
+  last:null, design:null, ctl:null};
+const LIVE = {sample:null, images:false};
+const $ = id => document.getElementById(id);
+
+function setMatrix(mesh,i,b,s=1,lift=0){ dummy.position.set(b.x,b.y+lift,b.z); dummy.scale.set(s,s,s); dummy.updateMatrix(); mesh.setMatrixAt(i,dummy.matrix); }
+function placeNext(now){ const i=S.placed, b=S.plan[i];
+  setMatrix(struct,i,b,.2,.8); struct.setColorAt(i,tint(b.t)); struct.count=i+1;
+  struct.instanceMatrix.needsUpdate=true; struct.instanceColor.needsUpdate=true;
+  S.anim.push({i,b,t:now}); S.placed++; }
+
+let lastT=performance.now(), uiTick=0;
+function frame(now){
+  const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
+  if(S.phase==='ghost'){ S.ghostShown=Math.min(S.plan.length, S.ghostShown + dt*S.plan.length/1.1); ghost.count=Math.floor(S.ghostShown);
+    if(ghost.count>=S.plan.length){ S.phase='ready'; S.resolve&&S.resolve(); } }
+  if(S.phase==='placing'){ S.acc+=dt*RATE[S.speed];
+    while(S.acc>=1 && S.placed<S.plan.length){ placeNext(now); S.acc-=1; }
+    const nb=S.plan[S.placed]; if(nb){ cursor.visible=true; cursor.position.set(nb.x,nb.y,nb.z); }
+    if(S.placed>=S.plan.length && !S.anim.length){ S.phase='done'; S.end=now; cursor.visible=false; S.resolve&&S.resolve(); } }
+  if(S.anim.length){ S.anim=S.anim.filter(a=>{ const k=Math.min(1,(now-a.t)/220); const e=1-Math.pow(1-k,3);
+      setMatrix(struct,a.i,a.b,.2+.8*e,(1-e)*.8); return k<1; }); struct.instanceMatrix.needsUpdate=true; }
+
+  if(!cam.drag){ cam.idle+=dt; cam.ang+=dt*(cam.idle>1.5?.11:0); }
+  cam.r+=(cam.rGoal-cam.r)*Math.min(1,dt*2.2); cam.ty+=(cam.tyGoal-cam.ty)*Math.min(1,dt*2.2);
+  camera.position.set(Math.cos(cam.ang)*Math.cos(cam.elev)*cam.r, cam.ty+Math.sin(cam.elev)*cam.r, Math.sin(cam.ang)*Math.cos(cam.elev)*cam.r);
+  camera.lookAt(0,cam.ty,0);
+  renderer.render(scene,camera);
+  if(++uiTick%3===0) drawUI(now);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- UI ---------- */
+const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const lcv=$('layerCv').getContext('2d');
+let bounds=null;
+function drawUI(now){
+  const n=S.plan.length, p=S.placed;
+  $('placed').textContent=p.toLocaleString(); $('ofTotal').textContent=`/ ${n.toLocaleString()} blocks`;
+  $('barFill').style.width = n ? `${p/n*100}%` : '0';
+  $('rate').textContent = S.phase==='placing' ? `${RATE[S.speed]}/s` : '0/s';
+  $('elapsed').textContent = S.start ? fmt(((S.phase==='done'?S.end:now)-S.start)/1000) : '0:00';
+  if(!n||!bounds) return;
+  const cur=S.plan[Math.min(p,n-1)], ly=cur.y;
+  $('layerNo').textContent=`${ly} of ${bounds.top}`;
+  const c=Math.max(1,Math.floor(120/bounds.span)), off=(120-c*bounds.span)/2;
+  lcv.clearRect(0,0,120,120);
+  for(let i=0;i<n;i++){ const b=S.plan[i]; if(b.y!==ly) continue; const px=off+(b.x-bounds.x0)*c, pz=off+(b.z-bounds.z0)*c;
+    if(i<p){ lcv.fillStyle=PAL[b.t]; lcv.fillRect(px,pz,Math.max(1,c-1),Math.max(1,c-1)); }
+    else { lcv.strokeStyle='rgba(143,180,255,.7)'; lcv.strokeRect(px+.5,pz+.5,Math.max(1,c-2),Math.max(1,c-2)); } }
+}
+function setStep(i,state,note=''){ const li=$('steps').children[i]; li.className=state; li.querySelector('small').textContent=note; }
+function resetSteps(){ [...$('steps').children].forEach(li=>{ li.className=''; li.querySelector('small').textContent=''; }); }
+function phase(t){ $('phaseChip').textContent=t; }
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function chat(cls,who,text){ const d=document.createElement('div');
+  d.innerHTML = who ? `<span class="${cls}">${esc(who)}</span> ${esc(text)}` : `<span class="${cls}">${esc(text)}</span>`;
+  const log=$('log'); log.appendChild(d); while(log.children.length>50) log.firstChild.remove(); log.scrollTop=log.scrollHeight; }
+const bot = t => chat('bot','[Architect]',t);
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const waitPhase = () => new Promise(r=>S.resolve=r);
+function updateMode(){
+  $('mode').textContent = LIVE.sample ? 'Designer: Claude (live)' : 'Designer: demo presets only';
+  $('modeDot').classList.toggle('off', !LIVE.sample);
+  $('improve').disabled = !(LIVE.sample && LIVE.images && S.design && S.phase==='done');
+}
+
+/* ---------- Claude as the designer ---------- */
+function designPrompt(want){
+  return `You are "Architect", a Minecraft build bot. A player typed this in server chat:
+/build ${want}
+
+Design that build so it reads clearly and looks great in a timelapse video.
+
+World: a grass island centered at x=0,z=0 with a radius of about 13. The grass surface is y=0, so the build starts at y=1. +y is up. Keep every block inside x and z from -${LIM.xz} to ${LIM.xz} and y from 1 to ${LIM.y}. The front of the build faces +z; the camera orbits around it.
+
+Describe the build as ops:
+${OPS_SPEC}
+
+Block ids (use only these): ${Object.keys(BLOCKS).join(', ')}.
+
+Design rules:
+- Make it instantly recognizable from a distance, then add detail: trims, pillars, window frames, overhangs, a contrasting roof, lighting (glow or lantern).
+- Use 3 to 7 materials with clear contrast. Hollow out buildings and carve doors and windows with "air".
+- Size it to the request: small things around 9 to 15 wide, landmarks up to the full area and height.
+- Stay under ${LIM.blocks} blocks total and about 20 to 120 ops.
+
+Reply with only a JSON object: {"name": short name, "brief": one sentence describing the design, "ops": [...]}`;
+}
+function improvePrompt(want, prev){
+  return `You are "Architect", a Minecraft build bot. Earlier you designed a build for "/build ${want}". The attached image is a screenshot of it built on the grass island (blue sky, camera at an angle).
+
+Your previous blueprint:
+${JSON.stringify(prev).slice(0,60000)}
+
+Look at the screenshot critically. Does it read as the requested thing? Are proportions, silhouette, roof, details and colors good? Then return an improved version. Keep what works and fix the biggest problems.
+
+Same rules as before. World bounds: x and z from -${LIM.xz} to ${LIM.xz}, y from 1 to ${LIM.y}, front faces +z.
+${OPS_SPEC}
+Block ids (use only these): ${Object.keys(BLOCKS).join(', ')}.
+Stay under ${LIM.blocks} blocks.
+
+Reply with only a JSON object: {"critique": one sentence on what you changed and why, "name": short name, "brief": one sentence, "ops": [...]}`;
+}
+function sampleErr(e){
+  const code=e&&e.code;
+  if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(code)){
+    LIVE.sample=null; updateMode(); return "I can't reach Claude from this view, so only the instant demos work here."; }
+  return ({cancelled:'Stopped. Send another /build when ready.',
+    rate_limited:'Claude is busy or your usage limit is reached. Try again in a bit.',
+    session_expired:'Your Claude session expired. Sign in again, then retry.',
+    invalid_json:"Claude's blueprint didn't parse. Send the request again, or pick a bigger model.",
+    too_long:'The blueprint got cut off before it finished. Ask for something smaller.',
+    refused:'Claude declined that one. Try a different build.',
+    empty_completion:'The design came back empty. Try rephrasing.',
+    prompt_too_large:'That blueprint is too big to revise. Try a fresh /build.',
+    images_unavailable:"This view can't send screenshots, so /improve is off."})[code] || 'Something went wrong reaching Claude. Try again.';
+}
+const pickedModel = refine => MODELS[$(refine?'improveModel':'designModel').value] || MODELS[refine?'sonnet':'haiku'];
+function parseJSON(text){
+  const t=String(text||'').trim(); try{ return JSON.parse(t); }catch(e){}
+  const f=t.match(/```(?:json)?\s*([\s\S]*?)```/); if(f){ try{ return JSON.parse(f[1]); }catch(e){} }
+  const a=t.indexOf('{'), b=t.lastIndexOf('}'); if(a>=0&&b>a){ try{ return JSON.parse(t.slice(a,b+1)); }catch(e){} }
+  return null;
+}
+async function designWithClaude(want, job, refine){
+  S.ctl = new AbortController(); $('stop').hidden=false;
+  const m = pickedModel(refine);
+  setStep(1,'active', `${m.label} ${refine?'reviewing…':'thinking…'}`);
+  try{
+    const opts={signal:S.ctl.signal, cache:false, model:m.id, modelTier:m.tier,
+      onText:({text})=>{ if(job===S.job) setStep(1,'active',`${m.label} · ${text.length.toLocaleString()} chars`); }};
+    if(refine) opts.images=[refine.image];
+    const res = await LIVE.sample(refine ? improvePrompt(want, refine.prev) : designPrompt(want), opts);
+    if(res.truncated) throw {code:'too_long'};
+    const j = parseJSON(res.text);
+    if(!j || !Array.isArray(j.ops)) throw {code:'invalid_json'};
+    const r = runOps(j.ops);
+    const by = res.modelApplied===m.id ? m.label : `${res.modelTierApplied} tier (${m.label} unavailable)`;
+    return {...r, json:j, by, name:String(j.name||want).slice(0,60), brief:String(j.brief||'').slice(0,240), critique:j.critique?String(j.critique).slice(0,240):''};
+  } catch(e){
+    if(job===S.job){ chat('err','[Architect]', sampleErr(e)); setStep(1,'fail'); phase('idle'); }
+    return null;
+  } finally { if(job===S.job) $('stop').hidden=true; }
+}
+
+/* ---------- the build flow ---------- */
+async function runBuild(text, opts={}){
+  if(S.ctl) S.ctl.abort();
+  const job=++S.job; const alive=()=>job===S.job;
+  chat('n','<Chris>',text);
+  const isImprove=/^\/improve\b/i.test(text);
+  if(!/^\/build\b/i.test(text) && !isImprove) return;
+  let want = isImprove ? S.design?.want : text.replace(/^\/build\s*/i,'').trim();
+  if(isImprove && !(S.design && LIVE.sample && LIVE.images)){ await sleep(300); bot('Build something with Claude first, then /improve it.'); return; }
+  if(!want){ await sleep(300); bot('Tell me what to build, like /build a ramen shop.'); return; }
+  const kind=KINDS.find(k=>k.re.test(want.toLowerCase()));
+  const useClaude = !opts.preset && !!LIVE.sample;
+  if(!useClaude && !kind){ await sleep(400); bot("Live designs need Claude, which isn't available in this view. Try lighthouse, castle, cottage or pyramid."); return; }
+
+  let refine=null;
+  if(isImprove){ const image=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.88)); if(!image){ bot("Couldn't capture the screenshot."); return; } refine={image, prev:S.design.json}; }
+
+  S.last=text; S.phase='idle'; S.anim=[]; S.placed=0; S.acc=0; S.start=0; S.plan=[]; bounds=null;
+  if(!isImprove){ struct.count=0; ghost.count=0; } cursor.visible=false;
+  resetSteps(); updateMode(); $('req').textContent = isImprove ? `/improve · ${want}` : text;
+  $('brief').hidden=true; $('size').textContent='-'; $('layerNo').textContent='-';
+  if(!isImprove) $('mats').innerHTML='<li class="empty">Designing…</li>';
+
+  setStep(0,'active'); phase('reading request');
+  await sleep(400); if(!alive()) return;
+  bot(isImprove ? `Taking a look at what I built (${pickedModel(true).label})…` : useClaude ? `On it. Designing ${want} with ${pickedModel(false).label}.` : `On it. Planning a ${kind.name}.`);
+  setStep(0,'done', useClaude?'Claude':'demo preset');
+
+  setStep(1,'active'); phase(isImprove?'reviewing':'designing');
+  let blocks, name, brief='', note='';
+  if(useClaude){
+    const r = await designWithClaude(want, job, refine); if(!r || !alive()) return;
+    ({blocks, name, brief}=r);
+    S.design={want, json:r.json, by:r.by};
+    if(r.critique) bot(r.critique);
+    const warn=[]; if(r.unknown) warn.push(`${r.unknown} unknown block ids → stone`); if(r.skipped) warn.push(`${r.skipped} out of bounds`); if(r.clipped) warn.push(`${r.clipped} over the limit`);
+    note = warn.join(', ');
+    $('bp').textContent=JSON.stringify(r.json,null,1); $('bpSum').textContent=`Blueprint JSON · ${r.json.ops.length} ops`; $('bpWrap').hidden=false;
+  } else { blocks=kind.gen(); name=kind.name; S.design=null; $('bpWrap').hidden=true; }
+  if(!blocks.length){ bot('The design came back empty. Try rephrasing.'); setStep(1,'fail'); phase('idle'); return; }
+  if(isImprove){ struct.count=0; ghost.count=0; }
+  if(brief){ $('brief').innerHTML=`<b>PLAN</b>${esc(brief)}`; $('brief').hidden=false; }
+
+  const plan=placementOrder(blocks); S.plan=plan; S.ghostShown=0;
+  plan.forEach((b,i)=>setMatrix(ghost,i,b)); ghost.instanceMatrix.needsUpdate=true;
+  let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity,top=0;
+  for(const b of plan){ x0=Math.min(x0,b.x); x1=Math.max(x1,b.x); z0=Math.min(z0,b.z); z1=Math.max(z1,b.z); top=Math.max(top,b.y); }
+  const w=x1-x0+1, d=z1-z0+1; bounds={x0,z0,top,span:Math.max(w,d)};
+  cam.tyGoal=top*.42; cam.rGoal=Math.max(34, Math.max(w,d)*2.1+top*.9);
+  S.phase='ghost'; await waitPhase(); if(!alive()) return;
+  $('size').textContent=`${w}×${top}×${d}`;
+  setStep(1,'done', S.design ? `${S.design.by} · ${plan.length.toLocaleString()} blocks` : `${plan.length.toLocaleString()} blocks`);
+
+  setStep(2,'active'); phase('counting materials');
+  const counts={}; plan.forEach(b=>counts[b.t]=(counts[b.t]||0)+1);
+  $('mats').innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([t,c])=>`<li><i style="background:${PAL[t]}"></i><span>${esc(NAMES[t]||t)}</span><span>${c}</span></li>`).join('');
+  await sleep(600); if(!alive()) return;
+  bot(`Blueprint ready: ${plan.length.toLocaleString()} blocks across ${top} layers. Building now.`);
+  setStep(2,'done', note || `${Object.keys(counts).length} types`);
+
+  setStep(3,'active'); phase('placing blocks');
+  S.start=performance.now(); S.phase='placing';
+  const half=setTimeout(()=>{ if(alive()) chat('other','<mossy_meg>','wait is it building by itself??'); }, Math.min(4000, plan.length/RATE[S.speed]*500));
+  await waitPhase(); clearTimeout(half); if(!alive()) return;
+  setStep(3,'done',fmt((S.end-S.start)/1000));
+
+  setStep(4,'active'); phase('done');
+  bot(`Done. ${name}: ${plan.length.toLocaleString()} blocks in ${fmt((S.end-S.start)/1000)}.${S.design&&LIVE.images?' Type /improve and I will critique it.':''}`);
+  updateMode();
+  await sleep(1100); if(!alive()) return;
+  chat('other','<Pixel_Pete>', kind&&!useClaude ? {lighthouse:'ok that lighthouse is actually sick', castle:'bro built a whole castle in one message', cottage:'can I live there', pyramid:'is there loot inside'}[kind.name] : 'ok how did it know how to build that');
+  setStep(4,'done');
+}
+
+$('sayForm').addEventListener('submit', e=>{ e.preventDefault(); const v=$('say').value.trim(); if(!v) return; $('say').value=''; runBuild(v); });
+$('presets').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b) runBuild(b.dataset.p,{preset:true}); });
+$('speed').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; S.speed=Number(b.dataset.s);
+  [...$('speed').children].forEach(x=>x.setAttribute('aria-pressed', x===b)); });
+$('replay').addEventListener('click', ()=>{ if(S.last && !/^\/improve/i.test(S.last)) runBuild(S.last,{preset:!S.design}); });
+$('improve').addEventListener('click', ()=>runBuild('/improve'));
+$('stop').addEventListener('click', ()=>{ if(S.ctl) S.ctl.abort(); });
+$('clean').addEventListener('click', ()=>{ const on=document.body.classList.toggle('clean'); $('clean').textContent=on?'Show panel':'Clean view'; });
+
+for(const [sel,def] of Object.entries(PICK_DEFAULTS)){
+  const el=$(sel); let saved=null; try{ saved=localStorage.getItem('arch-'+sel); }catch(e){}
+  el.innerHTML=Object.entries(MODELS).map(([k,m])=>`<option value="${k}">${m.label} · ${m.cost}</option>`).join('');
+  el.value = MODELS[saved] ? saved : def;
+  el.addEventListener('change', ()=>{ try{ localStorage.setItem('arch-'+sel, el.value); }catch(e){} });
+}
+
+chat('other','<mossy_meg>','anyone got spare iron');
+chat('other','<Pixel_Pete>','chris what is the bot doing');
+chat('sys','','[Server] Architect joined the game');
+requestAnimationFrame(frame);
+setTimeout(()=>runBuild('/build a lighthouse on the cliff',{preset:true}), 600);
+
+(async()=>{
+  try{
+    const s = window.claude && await window.claude.use('sample');
+    if(s){ LIVE.sample=s; const lim=await s.limits().catch(()=>null); LIVE.images=!!(lim&&lim.images); }
+  }catch(e){}
+  updateMode();
+  if(LIVE.sample) bot('Ready. Type /build and anything you can describe.');
+})();
+</script>

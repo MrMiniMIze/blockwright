@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blockwright Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/studio.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <a class="logo" href="/">
+      <svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true" fill="none" stroke="#161A21" stroke-width="2" stroke-linejoin="round"><path d="M15 3 L26 9 L26 21 L15 27 L4 21 L4 9 Z"/><path d="M4 9 L15 15 L26 9"/><path d="M15 15 L15 27"/><path d="M15 15 L26 9 L26 21 L15 27 Z" fill="#0F7A4A"/></svg>
+      <span>Blockwright</span>
+    </a>
+    <span class="rule" aria-hidden="true"></span>
+    <h1 id="title">New build</h1>
+    <div class="acct">
+      <button class="pill" type="button" id="creditsPill" aria-label="Credits, buy more">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 L14 6 L8 15 L2 6 Z" fill="#0F7A4A"/><path d="M2 6 L14 6 M8 1 L5.5 6 L8 15 L10.5 6 Z" fill="none" stroke="#DDF0E5" stroke-width="1"/></svg>
+        <span><span id="credits">–</span> credits</span>
+      </button>
+      <button class="btn quiet" type="button" id="openStore">Buy credits</button>
+      <div class="who"><span id="email"></span><button class="btn quiet" id="logout" type="button">Log out</button></div>
+    </div>
+  </header>
+
+  <div class="work">
+    <aside class="side" aria-label="Your builds">
+      <button class="btn primary" id="newProject" type="button">New build</button>
+      <h2>Your builds</h2>
+      <ul class="projects" id="projects"></ul>
+      <div class="mc">
+        <h2>Minecraft account</h2>
+        <div id="linkBox"></div>
+      </div>
+    </aside>
+
+    <section class="chat" aria-label="Conversation">
+      <header><p id="subtitle">Describe what you want. You can keep refining it afterwards.</p></header>
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="compose" id="compose">
+        <label for="text" id="textLabel">Describe a build</label>
+        <textarea id="text" maxlength="500" rows="3" placeholder="a cozy tavern with a fireplace and rooms upstairs"></textarea>
+        <fieldset class="tiers models" id="models">
+          <legend class="sr">Model</legend>
+        </fieldset>
+        <fieldset class="tiers">
+          <legend class="sr">Quality</legend>
+          <label><input type="radio" name="tier" value="fast" checked><b>Fast</b><span id="pFast">1 credit</span></label>
+          <label><input type="radio" name="tier" value="detailed"><b>Detailed</b><span id="pDetailed">3 credits</span></label>
+          <label><input type="radio" name="tier" value="masterpiece"><b>Masterpiece</b><span id="pMaster">8 credits</span></label>
+        </fieldset>
+        <button class="btn primary send" type="submit" id="send">Design it</button>
+        <small id="hint">Add a size like 64x64, or say huge.</small>
+      </form>
+    </section>
+
+    <section class="preview" aria-labelledby="vName">
+      <div class="top-row">
+        <h2 id="vName">Your build shows up here</h2>
+        <div class="seg" role="group" aria-label="View" id="viewSeg" hidden>
+          <button type="button" id="viewOut" aria-pressed="true">Outside</button>
+          <button type="button" id="viewCut" aria-pressed="false">Cutaway</button>
+        </div>
+      </div>
+      <div class="versions" id="versions" aria-label="Versions"></div>
+      <div class="stage" id="stage" aria-label="3D preview">
+        <label class="cutaway" id="cutBox" hidden><span id="cutLabel">Whole build</span><input type="range" id="cut" min="1" max="2" step="1" aria-label="Cut away layers to see inside"></label>
+        <p class="hint" id="dragHint" hidden>Drag to turn. Scroll to zoom.</p>
+        <div class="empty-view" id="emptyView"><p>Your build shows up here in 3D. Drag to look around and use the slider to look inside.</p></div>
+      </div>
+      <div class="facts" id="info" hidden>
+        <div>
+          <dl>
+            <div><dt>Footprint</dt><dd id="size"></dd></div>
+            <div><dt>Blocks</dt><dd id="blocks"></dd></div>
+          </dl>
+          <h3 id="matsTitle">Materials</h3>
+          <ul class="mats" id="mats" aria-labelledby="matsTitle"></ul>
+        </div>
+        <div>
+          <h3>Use this version</h3>
+          <a class="get" id="dlSchem" href="#" download><span>Download .schem</span><small>WorldEdit</small></a>
+          <a class="get" id="dlNbt" href="#" download><span>Download .nbt</span><small>Structure block</small></a>
+          <button class="get dark" id="sendPlot" type="button" hidden><span>Send to my plot</span><small>Free</small></button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<dialog id="store" aria-labelledby="storeTitle">
+  <form method="dialog" id="storeForm">
+    <div class="dlg-head">
+      <div>
+        <h2 id="storeTitle">Buy credits</h2>
+        <p>You have <span id="storeBalance">–</span> credits.</p>
+      </div>
+      <button class="x" type="button" id="closeStore" aria-label="Close"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="#161A21" stroke-width="2" stroke-linecap="round"><path d="M3 3 L15 15 M15 3 L3 15"/></svg></button>
+    </div>
+    <fieldset class="choose">
+      <legend>Choose a pack</legend>
+      <div id="packs" class="list"></div>
+    </fieldset>
+    <button class="btn primary pay" type="button" id="pay">Pay</button>
+    <p class="note" id="storeNote"></p>
+  </form>
+</dialog>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

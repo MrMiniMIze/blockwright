@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blockwright</title>
+<meta name="description" content="Blockwright designs Minecraft builds from a sentence: walls, roof, and furnished rooms inside. Keep talking to change it, then download the schematic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/studio.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="logo" href="/">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" fill="none" stroke="#161A21" stroke-width="2" stroke-linejoin="round"><path d="M15 3 L26 9 L26 21 L15 27 L4 21 L4 9 Z"/><path d="M4 9 L15 15 L26 9"/><path d="M15 15 L15 27"/><path d="M15 15 L26 9 L26 21 L15 27 Z" fill="#0F7A4A"/></svg>
+    <span>Blockwright</span>
+  </a>
+  <nav aria-label="Main">
+    <a href="#gallery">Gallery</a>
+    <a href="/examples">Examples</a>
+    <a href="#how">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#server">Try it in Minecraft</a>
+  </nav>
+  <div class="actions">
+    <a class="login" href="#start" id="topLogin">Log in</a>
+    <a class="btn dark" href="#start" id="topStart">Start free</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero" aria-labelledby="heroTitle">
+    <div class="hero-copy">
+      <h1 id="heroTitle">Describe the build. Then walk inside it.</h1>
+      <p class="lede">Blockwright designs Minecraft builds from a sentence: walls, roof, and furnished rooms inside. Keep talking to change it, then download the schematic.</p>
+      <form class="ask" id="heroForm">
+        <label for="heroPrompt">What do you want to build?</label>
+        <div class="box">
+          <input id="heroPrompt" name="prompt" maxlength="500" autocomplete="off" placeholder="a lakeside cabin with a boathouse and a reading nook">
+          <button class="btn primary" type="submit">Design it</button>
+        </div>
+        <small>5 free credits when you sign up. No card needed.</small>
+      </form>
+    </div>
+    <div class="hero-view">
+      <figure class="shot" id="heroShot">
+        <img id="heroImg" src="/img/library.png" alt="A brick library with a slate roof, a glowing copper cupola and a columned portico" width="960" height="960">
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" id="heroOut" aria-pressed="true">Outside</button>
+          <button type="button" id="heroCut" aria-pressed="false">Cutaway</button>
+        </div>
+        <div class="count" id="heroCount">3,147 blocks</div>
+        <figcaption class="talk">
+          <div><button type="button" class="chip" id="heroV1" aria-pressed="false">v1</button><p>a two-story family house with a porch and a warm interior</p></div>
+          <div><button type="button" class="chip" id="heroV2" aria-pressed="true">v2</button><p>now make it a brick library with a lantern cupola</p></div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap block" id="gallery" aria-labelledby="galleryTitle">
+    <div class="head">
+      <h2 class="h2" id="galleryTitle">One sentence in, one build out.</h2>
+      <p>Example output, each from the one-line prompt under it. Open one to turn it around in 3D, look inside and download it.</p>
+    </div>
+    <div class="gallery">
+      <!-- GALLERY START: one <figure> per build. Images live in web/studio/img/ (960x960 renders). -->
+      <figure><a class="ex-card" href="/examples?b=fairytale"><img src="/img/fairytale.png" alt="A white calcite castle with steep blue cone towers, gold finials, a moat and a drawbridge" width="960" height="960" loading="lazy"><figcaption><b>“a fairytale castle”</b><span>6,211 blocks</span></figcaption></a></figure>
+      <figure><a class="ex-card" href="/examples?b=lighthouse"><img src="/img/lighthouse.png" alt="A red and white banded lighthouse on a mossy cliff, with a keeper's cottage, a pond and a stair cut into the rock" width="960" height="960" loading="lazy"><figcaption><b>“a lighthouse on the cliff”</b><span>3,277 blocks</span></figcaption></a></figure>
+      <figure><a class="ex-card" href="/examples?b=pagoda"><img src="/img/pagoda.png" alt="A five-storey vermilion pagoda with dark tile roofs, a red torii gate, cherry trees and a koi pond" width="960" height="960" loading="lazy"><figcaption><b>“a japanese pagoda”</b><span>3,219 blocks</span></figcaption></a></figure>
+      <figure><a class="ex-card" href="/examples?b=castle"><img src="/img/castle.png" alt="A grey stone castle with four slate-coned towers, red flags, banners and a central keep" width="960" height="960" loading="lazy"><figcaption><b>“a medieval castle”</b><span>6,471 blocks</span></figcaption></a></figure>
+      <figure><a class="ex-card" href="/examples?b=tavern"><img src="/img/tavern.png" alt="A three-storey timber-framed inn with a round stone brewing tower and a lantern-lit beer garden" width="960" height="960" loading="lazy"><figcaption><b>“a cozy tavern”</b><span>4,158 blocks</span></figcaption></a></figure>
+      <figure><a class="ex-card" href="/examples?b=ramen"><img src="/img/ramen.png" alt="A two-storey Japanese ramen shop with a slate roof, a big sign, paper lanterns, a cherry tree and a stone street" width="960" height="960" loading="lazy"><figcaption><b>“a cozy ramen shop”</b><span>2,511 blocks</span></figcaption></a></figure>
+      <!-- GALLERY END -->
+    </div>
+    <p class="gallery-more"><a class="btn quiet" href="/examples">Open the examples in 3D</a></p>
+  </section>
+
+  <section class="band" aria-labelledby="insideTitle">
+    <div class="wrap">
+      <div class="copy">
+        <h2 class="h2" id="insideTitle">Furnished, not hollow.</h2>
+        <p>Detailed and Masterpiece builds get a furnishing pass. Beds, tables, shelves, lamps, fireplaces and stairs are placed room by room, facing the right way.</p>
+        <p>The cutaway view lifts the roof off so you can check every floor before you build it.</p>
+      </div>
+      <div class="pair">
+        <figure><img src="/img/tavern.png" alt="A three-storey timber-framed inn with a round stone brewing tower, seen from outside" width="960" height="960" loading="lazy"><figcaption>“a cozy tavern”, outside</figcaption></figure>
+        <figure><img src="/img/tavern-cut.png" alt="The same tavern with the upper floors removed, showing the furnished ground floor" width="960" height="960" loading="lazy"><figcaption>The ground floor, cut away</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap how" id="how" aria-labelledby="howTitle">
+    <h2 class="h2" id="howTitle">From idea to your world in three steps.</h2>
+    <ol class="steps">
+      <li><span class="n" aria-hidden="true">1</span><h3>Describe it</h3><p>Loose or exact, both work. “A cozy tavern” gets you a tavern. “A tavern with a cellar, a back garden and rooms upstairs” gets you that.</p></li>
+      <li><span class="n" aria-hidden="true">2</span><h3>Talk it through</h3><p>Ask for changes in plain words: a taller tower, darker wood, one more bedroom. Every answer is a new version, and you can go back to any of them.</p></li>
+      <li><span class="n" aria-hidden="true">3</span><h3>Take it home</h3><p>Download a .schem for WorldEdit, or a .nbt for structure blocks. Or send it to your plot on our server and watch it go up.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap block pricing" id="pricing" aria-labelledby="priceTitle">
+    <div class="copy">
+      <h2 class="h2" id="priceTitle">Pay per design, in credits.</h2>
+      <p>Every account starts with 5 free credits. The price of each design shows on the send button before you spend anything. A design that fails gives its credits back, and downloads are free.</p>
+      <table class="costs">
+        <caption>Cost per design</caption>
+        <tbody>
+          <tr><th scope="row">Fast</th><td>Shape, materials and roof in seconds</td><td>1 credit</td></tr>
+          <tr><th scope="row">Detailed</th><td>Furnished rooms and a second review</td><td>3 credits</td></tr>
+          <tr><th scope="row">Masterpiece</th><td>Our strongest model, every room dressed</td><td>8 credits</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Builds wider than 31 blocks cost double. Wider than 65 blocks, four times.</p>
+    </div>
+    <div class="packs">
+      <div class="pack"><h3>Starter</h3><p class="big">50</p><p>credits for $5</p><p class="about">About 16 detailed builds</p><a class="btn" href="#start">Buy Starter</a></div>
+      <div class="pack pick"><h3>Builder</h3><p class="big">120</p><p>credits for $10</p><p class="about">About 40 detailed builds</p><a class="btn primary" href="#start">Buy Builder</a></div>
+      <div class="pack"><h3>Studio</h3><p class="big">400</p><p>credits for $25</p><p class="about">About 133 detailed builds</p><a class="btn" href="#start">Buy Studio</a></div>
+    </div>
+  </section>
+
+  <section class="server" id="server" aria-labelledby="serverTitle">
+    <div class="wrap">
+      <div class="copy">
+        <h2 class="h2" id="serverTitle">Try it in Minecraft first.</h2>
+        <p>Join our server on Java Edition, claim a plot, and have Blockwright build for you right there. Your first three builds are free.</p>
+        <dl class="cmds">
+          <div><dt>Server</dt><dd>MrMiniMize-BY14.exaroton.me</dd></div>
+          <div><dt>Get a plot</dt><dd>!plot</dd></div>
+          <div><dt>Build</dt><dd>!build a lighthouse on the cliff</dd></div>
+          <div><dt>Use your credits</dt><dd>!link CODE</dd></div>
+        </dl>
+      </div>
+      <figure><img src="/img/lighthouse.png" alt="A red and white lighthouse on a mossy cliff, built by Blockwright" width="960" height="960" loading="lazy"></figure>
+    </div>
+  </section>
+
+  <section class="wrap join" id="start" aria-labelledby="startTitle">
+    <div class="copy">
+      <h2 class="h2" id="startTitle">Start with 5 free credits.</h2>
+      <p>That's five fast designs, or one detailed build with a change or two. Your projects and every version stay in your account.</p>
+    </div>
+    <form class="card" id="authForm" novalidate>
+      <div class="tabs" role="tablist" aria-label="Account">
+        <button type="button" role="tab" id="tabSignup" aria-selected="true">Sign up</button>
+        <button type="button" role="tab" id="tabLogin" aria-selected="false">Log in</button>
+      </div>
+      <label class="field">Email<input id="email" type="email" autocomplete="email" required></label>
+      <label class="field">Password<input id="password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <p class="error" id="authError" role="alert"></p>
+      <button class="btn primary" type="submit" id="authSubmit">Create account</button>
+    </form>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <div>
+    <b>Blockwright</b>
+    <span>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span>
+  </div>
+  <nav aria-label="Footer">
+    <a href="#pricing">Pricing</a>
+    <a href="#server">Our server</a>
+    <a href="#start">Log in</a>
+  </nav>
+</footer>
+
+<script type="module" src="/landing.js"></script>
+</body>
+</html>

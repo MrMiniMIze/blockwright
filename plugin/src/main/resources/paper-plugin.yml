@@ -1,0 +1,12 @@
+name: ArchitectBridge
+version: 0.2.0
+main: dev.architect.ArchitectBridge
+api-version: "26.3"
+description: Real /build commands for the Architect bot. The bot itself runs outside the server and reads the console.
+permissions:
+  architect.use:
+    description: Use /build, /improve, /undo, /stop, /stage
+    default: true
+  architect.bypass:
+    description: Build anywhere, ignoring plot ownership
+    default: op

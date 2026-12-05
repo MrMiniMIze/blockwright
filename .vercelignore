@@ -1,0 +1,16 @@
+# Only what the site needs: source, web, the example builds. Never local databases, keys or the bot's state.
+node_modules
+data/*
+!data/showcase
+plugin
+scripts
+docs
+.remember
+mockup.html
+*.key
+.env*
+Dockerfile
+.dockerignore
+fly.toml
+.agents
+.claude
