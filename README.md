@@ -2,8 +2,6 @@
 
 Type one sentence in Minecraft chat (`!build a lighthouse on the cliff`), an AI model designs the structure, and a bot builds it layer by layer on a real server while players watch.
 
-**Live studio:** https://blockwright-nine.vercel.app (Stripe is in test mode)
-
 ![A castle designed by Blockwright, rendered by its isometric renderer](web/studio/img/castle.png)
 
 ## What it does
@@ -47,6 +45,8 @@ npm run design -- "a barn with a hayloft"   # design only; prints cost and stats
 npm run bot              # the in-game bot; listens to chat on EXAROTON_SERVER_ID
 ARCHITECT_TRIAL=on npm run bot              # trial mode: plots and credits
 ```
+
+The studio deploys to Vercel as a single function: `npm run build:vercel`, then `vercel deploy` (set `DATABASE_URL`, the Stripe keys and `NODEJS_HELPERS=0` so the Stripe webhook gets the raw body).
 
 `npm run bench -- <tag>` designs a fixed prompt set and writes a contact sheet to `data/bench/<tag>.png` for comparing models and prompt versions.
 
